@@ -9,10 +9,124 @@ QUALIDADE_THRESHOLD_ATENCAO  <- 30   # % ignorado/branco acima disso = atencao
 
 server <- function(input, output, session) {
   
-  # Tutorial: fecha com removeUI do proprio Shiny (persiste na sessao)
-  observeEvent(input$fechar_tutorial, {
-    removeUI(selector = "#tutorial-box")
-  })
+  # ==========================================================
+  # GUIA RÁPIDO DE PRIMEIRO ACESSO
+  # ==========================================================
+  # Substitui o antigo bloco "Tutorial" fixo da aba Início. O guia aparece
+  # automaticamente no primeiro acesso e pode ser reaberto em "COMO USAR"
+  # na barra superior. O estado fica salvo no localStorage do navegador.
+  tour_steps <- list(
+    list(
+      titulo = "Bem-vindo ao painel",
+      icone = "\U0001F99F",
+      aba = NULL,
+      texto = HTML("Este painel reúne indicadores descritivos de <strong>Chikungunya, Dengue e Zika</strong> em Campos dos Goytacazes, de 2020 a 2025. O guia leva menos de um minuto e mostra onde encontrar cada tipo de informação.")
+    ),
+    list(
+      titulo = "Navegue pela barra superior",
+      icone = "\U0001F9ED",
+      aba = "inicio",
+      texto = HTML("Use a <strong>barra superior</strong> para alternar entre Início, os três agravos, Avaliação, Métodos e Equipe. A aba ativa fica destacada. A qualquer momento, clique em <strong>COMO USAR</strong> para rever este guia.")
+    ),
+    list(
+      titulo = "Escolha o período",
+      icone = "\U0001F4C5",
+      aba = "chik",
+      texto = HTML("Em cada aba de doença, marque <strong>um ou mais anos</strong> no seletor de período. Todos os cartões, gráficos e tabelas daquela aba passam a respeitar a seleção. Deixe todos os anos marcados para visualizar o período completo.")
+    ),
+    list(
+      titulo = "Comece pelos cartões-resumo",
+      icone = "\U0001F4CA",
+      aba = "dengue",
+      texto = HTML("Os cartões mostram rapidamente casos confirmados, cura, óbitos, descartados, inconclusivos e campos ignorados/brancos. Eles ajudam a dimensionar o agravo e a qualidade da notificação antes de explorar os gráficos.")
+    ),
+    list(
+      titulo = "Compare perfis e tendências",
+      icone = "\U0001F4C8",
+      aba = "dengue",
+      texto = HTML("Explore a série temporal e os recortes por <strong>sexo, faixa etária, gestação, raça/cor e escolaridade</strong>. Compare os grupos com cautela: diferenças de exposição, acesso ao serviço e preenchimento também influenciam os registros.")
+    ),
+    list(
+      titulo = "Investigue o território",
+      icone = "\U0001F5FA",
+      aba = "dengue",
+      texto = HTML("Na aba Dengue, o <strong>mapa por bairros</strong> e o ranking territorial ajudam a localizar áreas com mais registros. Use o mapa como pista para investigação local, não como conclusão de risco.")
+    ),
+    list(
+      titulo = "Avalie a qualidade e baixe resultados",
+      icone = "\U0001F4E5",
+      aba = "dengue",
+      texto = HTML("Os painéis de qualidade mostram o percentual de campos ignorados ou brancos. Campos com <strong>30%, 40% e 60%</strong> acionam atenção, alerta e situação crítica. Use os botões de download para exportar figuras e tabelas com o período selecionado.")
+    ),
+    list(
+      titulo = "Métodos, citação e avaliação",
+      icone = "\U0001F4DA",
+      aba = "metodos",
+      texto = HTML("Consulte <strong>Métodos</strong> para fontes, critérios e limitações; <strong>Equipe</strong> para autoria e contato; e <strong>Avaliação</strong> para contribuir com a melhoria do painel. Ao reutilizar uma figura, cite período, agravo, fonte SINAN/SVS e recorte territorial.")
+    ),
+    list(
+      titulo = "Tudo pronto",
+      icone = "\u2728",
+      aba = "inicio",
+      texto = HTML("Você já pode explorar o painel. Lembre-se: os dados são de <strong>notificação</strong>, não de incidência real, e os indicadores são descritivos. Eles não estabelecem causalidade nem substituem avaliação clínica individual.")
+    )
+  )
+  tour_step <- reactiveVal(0)
+
+  mostrar_tour <- function(i) {
+    i <- max(1, min(as.integer(i), length(tour_steps)))
+    tour_step(i)
+    passo <- tour_steps[[i]]
+    if (!is.null(passo$aba) && nzchar(passo$aba)) {
+      session$sendCustomMessage("navegar_aba", list(aba = passo$aba))
+    }
+    pct <- round(100 * i / length(tour_steps))
+    showModal(modalDialog(
+      title = NULL, footer = NULL, easyClose = FALSE, size = "m",
+      div(class = "tour-modal",
+        div(class = "tour-top",
+          span(class = "tour-step-label", sprintf("Guia rápido · passo %d de %d", i, length(tour_steps))),
+          actionButton("tour_fechar_x", HTML("&times;"), class = "tour-x", `aria-label` = "Fechar guia")
+        ),
+        div(class = "tour-progress", role = "progressbar",
+          `aria-valuenow` = pct, `aria-valuemin` = "0", `aria-valuemax` = "100",
+          div(class = "tour-progress-fill", style = sprintf("width: %d%%;", pct))
+        ),
+        div(class = "tour-icon", `aria-hidden` = "true", passo$icone),
+        h3(class = "tour-title", passo$titulo),
+        div(class = "tour-text", passo$texto),
+        div(class = "tour-actions",
+          if (i > 1) actionButton("tour_voltar", tagList(tags$i(class = "fa fa-arrow-left"), " Voltar"), class = "btn-default") else NULL,
+          actionButton("tour_pular", "Pular", class = "btn-default tour-btn-skip"),
+          if (i < length(tour_steps)) {
+            actionButton("tour_proximo", tagList("Próximo ", tags$i(class = "fa fa-arrow-right")), class = "btn-primary")
+          } else {
+            actionButton("tour_concluir", tagList(tags$i(class = "fa fa-check"), " Começar a usar"), class = "btn-primary")
+          }
+        )
+      )
+    ))
+  }
+
+  encerrar_tour <- function() {
+    session$sendCustomMessage("tour_seen", list())
+    removeModal()
+    tour_step(0)
+  }
+
+  observeEvent(input$tour_first_visit, { mostrar_tour(1) }, ignoreInit = TRUE)
+  observeEvent(input$tour_start, { mostrar_tour(1) }, ignoreInit = TRUE)
+  observeEvent(input$tour_proximo, {
+    i <- tour_step()
+    if (i < length(tour_steps)) mostrar_tour(i + 1)
+  }, ignoreInit = TRUE)
+  observeEvent(input$tour_voltar, {
+    i <- tour_step()
+    if (i > 1) mostrar_tour(i - 1)
+  }, ignoreInit = TRUE)
+  observeEvent(input$tour_pular, { encerrar_tour() }, ignoreInit = TRUE)
+  observeEvent(input$tour_concluir, { encerrar_tour() }, ignoreInit = TRUE)
+  observeEvent(input$tour_fechar_x, { encerrar_tour() }, ignoreInit = TRUE)
   
   observeEvent(input$sidebarItemExpanded, {
     registrar_log(LOG_ACESSOS, data.frame(

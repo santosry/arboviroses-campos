@@ -47,32 +47,77 @@ seletor_anos <- function(id, anos, rotulo = "PERÍODO — selecione um ou mais a
   )
 }
 
+# Item da barra superior de navegação. Mantém o mesmo contrato dos links
+# gerados pelo sidebarMenu (data-toggle="tab" e data-value), mas em formato
+# horizontal para substituir a antiga barra lateral.
+item_nav_topo <- function(rotulo, tab, icone = NULL) {
+  tags$li(
+    tags$a(
+      href = paste0("#shiny-tab-", tab),
+      `data-toggle` = "tab",
+      `data-value` = tab,
+      tags$i(class = paste("fa", icone), `aria-hidden` = "true"),
+      span(rotulo)
+    )
+  )
+}
+
 ui <- dashboardPage(skin = "black",
   dashboardHeader(
-    title = "",
-    titleWidth = 0,
-    disable = FALSE
-  ),
-  
-  dashboardSidebar(
-    width = 220,
-    sidebarMenu(
-      menuItem("INÍCIO", tabName = "inicio", icon = icon("home")),
-      menuItem("CHIKUNGUNYA", tabName = "chik"),
-      menuItem("DENGUE", tabName = "dengue"),
-      menuItem("ZIKA", tabName = "zika"),
-      menuItem("AVALIAÇÃO", tabName = "feedback", icon = icon("clipboard-check")),
-      menuItem("MÉTODOS", tabName = "metodos", icon = icon("flask")),
-      menuItem("EQUIPE", tabName = "equipe", icon = icon("users"))
+    title = div(class = "app-brand",
+      tags$img(src = "mosquito.svg", class = "app-brand-icon", alt = ""),
+      div(class = "app-brand-text",
+        span(class = "app-brand-title", "Painel Arboviroses"),
+        span(class = "app-brand-sub", "Campos dos Goytacazes · RJ · 2020-2025")
+      )
     ),
-    hr(),
-    tags$div(class = "sidebar-fonte",
-      tags$strong("Fonte de Dados"),
-      "SINAN/SVS: 2020-2025"
+    titleWidth = "340px",
+    tags$li(class = "dropdown top-nav-dropdown",
+      tags$nav(class = "top-nav", role = "navigation", `aria-label` = "Navegação principal",
+        tags$ul(class = "top-nav-list",
+          item_nav_topo("INÍCIO", "inicio", "fa-home"),
+          item_nav_topo("CHIKUNGUNYA", "chik"),
+          item_nav_topo("DENGUE", "dengue"),
+          item_nav_topo("ZIKA", "zika"),
+          item_nav_topo("AVALIAÇÃO", "feedback", "fa-clipboard-check"),
+          item_nav_topo("MÉTODOS", "metodos", "fa-flask"),
+          item_nav_topo("EQUIPE", "equipe", "fa-users"),
+          tags$li(
+            tags$a(
+              href = "javascript:void(0)",
+              id = "start_tour_btn",
+              class = "top-nav-help",
+              title = "Abrir o guia rápido de uso",
+              tags$i(class = "fa fa-question-circle", `aria-hidden` = "true"),
+              span("COMO USAR")
+            )
+          )
+        )
+      )
     )
   ),
   
+  # A navegação agora é horizontal; a sidebar é mantida apenas para preservar
+  # a estrutura exigida pelo shinydashboard e fica oculta via CSS.
+  dashboardSidebar(disable = TRUE),
+  
   dashboardBody(
+    div(id = "app-loading", class = "app-loading", role = "status", `aria-live` = "polite",
+      div(class = "app-loading-box",
+        div(class = "app-loading-brand",
+          tags$img(src = "mosquito.svg", class = "app-loading-logo", alt = ""),
+          span("Painel Arboviroses")
+        ),
+        div(class = "app-loading-title", "Carregando o painel..."),
+        div(class = "app-loading-bar", `aria-hidden` = "true",
+          div(class = "app-loading-fill")
+        ),
+        div(class = "app-loading-hint", "Preparando os dados de Chikungunya, Dengue e Zika.")
+      )
+    ),
+    div(id = "top-busy-bar", class = "top-busy-bar", `aria-hidden` = "true",
+      div(class = "top-busy-bar-fill")
+    ),
     tags$head(
       tags$style(HTML("
         @import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Source+Serif+4:wght@400;600;700&display=swap');
@@ -1021,6 +1066,344 @@ ui <- dashboardPage(skin = "black",
           .feedback-actions { flex-direction: column; align-items: stretch; }
           .doenca-titulo { font-size: 24px; }
         }
+
+        /* ===== BARRA SUPERIOR DE NAVEGAÇÃO ===== */
+        .skin-black .main-header .logo {
+          width: 340px !important;
+          height: 50px !important;
+          padding: 0 14px !important;
+          display: flex !important;
+          align-items: center;
+          justify-content: flex-start;
+          font-size: 1rem !important;
+          color: #FFFFFF !important;
+          text-align: left;
+          background: #17313B !important;
+          border-bottom: 3px solid var(--accent) !important;
+        }
+        .skin-black .main-header .logo:hover { background: #17313B !important; }
+        .app-brand {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          min-width: 0;
+        }
+        .app-brand-icon {
+          width: 30px;
+          height: 30px;
+          padding: 4px;
+          background: rgba(255,255,255,0.10);
+          border-radius: 6px;
+          flex-shrink: 0;
+        }
+        .app-brand-text {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          line-height: 1.08;
+          min-width: 0;
+        }
+        .app-brand-title {
+          color: #FFFFFF;
+          font-family: 'Source Serif 4', Georgia, serif;
+          font-size: 16px;
+          font-weight: 700;
+          letter-spacing: 0.1px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .app-brand-sub {
+          color: #9FC3C0;
+          font-size: 8.5px;
+          font-weight: 700;
+          letter-spacing: 1.15px;
+          text-transform: uppercase;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .skin-black .main-header .navbar {
+          margin-left: 340px !important;
+          background: #17313B !important;
+          border-bottom: 3px solid var(--accent) !important;
+        }
+        .skin-black .main-header .sidebar-toggle { display: none !important; }
+        .skin-black .main-header .navbar-custom-menu {
+          float: none !important;
+          width: 100% !important;
+        }
+        .skin-black .main-header .navbar-custom-menu > .navbar-nav {
+          float: none !important;
+          display: flex !important;
+          width: 100% !important;
+          height: 50px;
+          align-items: stretch;
+        }
+        .skin-black .main-header .navbar-custom-menu > .navbar-nav > li.top-nav-dropdown {
+          display: flex !important;
+          width: 100%;
+          align-items: stretch;
+        }
+        .top-nav { width: 100%; min-width: 0; }
+        .top-nav-list {
+          display: flex;
+          align-items: stretch;
+          height: 50px;
+          margin: 0;
+          padding: 0 8px;
+          list-style: none;
+          gap: 1px;
+          overflow-x: auto;
+          scrollbar-width: none;
+        }
+        .top-nav-list::-webkit-scrollbar { display: none; }
+        .top-nav-list > li { display: flex; }
+        .top-nav-list > li > a {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          height: 50px;
+          padding: 0 11px !important;
+          color: #C7D7DE !important;
+          background: transparent !important;
+          font-size: 10.5px;
+          font-weight: 700;
+          letter-spacing: 1.05px;
+          text-transform: uppercase;
+          white-space: nowrap;
+          border-left: 0 !important;
+          border-bottom: 3px solid transparent;
+          text-decoration: none !important;
+          transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+        }
+        .top-nav-list > li > a:hover,
+        .top-nav-list > li > a:focus {
+          color: #FFFFFF !important;
+          background: rgba(33,145,140,0.20) !important;
+          border-bottom-color: var(--viridis-4);
+        }
+        .top-nav-list > li.active > a,
+        .top-nav-list > li.active > a:hover,
+        .top-nav-list > li.active > a:focus {
+          color: #FFFFFF !important;
+          background: rgba(33,145,140,0.32) !important;
+          border-bottom-color: var(--viridis-5) !important;
+        }
+        .top-nav-list .fa { font-size: 11px; opacity: 0.9; }
+        .top-nav-list > li > a.top-nav-help {
+          color: #FDE725 !important;
+          margin-left: 4px;
+        }
+        .top-nav-list > li > a.top-nav-help:hover,
+        .top-nav-list > li > a.top-nav-help:focus {
+          color: #FFFFFF !important;
+          background: rgba(253,231,37,0.14) !important;
+          border-bottom-color: #FDE725;
+        }
+        .main-sidebar, .left-side { display: none !important; }
+        .content-wrapper, .right-side { margin-left: 0 !important; }
+
+        /* ===== LOADING E PROGRESSO ===== */
+        .app-loading {
+          position: fixed;
+          inset: 0;
+          z-index: 20000;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: radial-gradient(circle at 50% 35%, #1F4954 0%, #132A33 45%, #0C1A20 100%);
+          transition: opacity 0.55s ease;
+        }
+        .app-loading.is-hidden { opacity: 0; pointer-events: none; }
+        .app-loading-box {
+          width: min(430px, 86vw);
+          text-align: center;
+          padding: 28px 30px;
+          border: 1px solid rgba(255,255,255,0.12);
+          border-radius: 14px;
+          background: rgba(15,23,42,0.35);
+          box-shadow: 0 22px 60px rgba(0,0,0,0.35);
+        }
+        .app-loading-brand {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          color: #FFFFFF;
+          font-family: 'Source Serif 4', Georgia, serif;
+          font-size: 20px;
+          font-weight: 700;
+          margin-bottom: 14px;
+        }
+        .app-loading-logo {
+          width: 34px;
+          height: 34px;
+          padding: 4px;
+          background: rgba(93,201,98,0.18);
+          border-radius: 8px;
+        }
+        .app-loading-title {
+          color: #E2E8F0;
+          font-size: 14px;
+          font-weight: 600;
+          letter-spacing: 0.2px;
+        }
+        .app-loading-bar {
+          height: 8px;
+          background: rgba(255,255,255,0.16);
+          border-radius: 99px;
+          overflow: hidden;
+          margin: 18px 0 11px;
+        }
+        .app-loading-fill {
+          height: 100%;
+          width: 46%;
+          border-radius: 99px;
+          background: linear-gradient(90deg, var(--viridis-3), var(--viridis-4), var(--viridis-5));
+          animation: app-loading-slide 1.15s ease-in-out infinite alternate;
+        }
+        .app-loading-hint { color: #94A3B8; font-size: 11.5px; line-height: 1.45; }
+        @keyframes app-loading-slide {
+          from { transform: translateX(-70%); }
+          to { transform: translateX(190%); }
+        }
+        .top-busy-bar {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 3px;
+          z-index: 20500;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.18s ease;
+        }
+        .top-busy-bar.is-active { opacity: 1; }
+        .top-busy-bar-fill {
+          height: 100%;
+          width: 32%;
+          background: linear-gradient(90deg, var(--viridis-3), var(--viridis-4), var(--viridis-5));
+          animation: top-busy 1s ease-in-out infinite alternate;
+        }
+        @keyframes top-busy {
+          from { transform: translateX(-100%); }
+          to { transform: translateX(320%); }
+        }
+
+        /* ===== GUIA RÁPIDO DE PRIMEIRO ACESSO ===== */
+        .modal-content:has(.tour-modal) {
+          background: #0F172A;
+          border: 1px solid #334155;
+          border-radius: 16px;
+          box-shadow: 0 24px 70px rgba(0,0,0,0.45);
+        }
+        .tour-modal { color: #E2E8F0; padding: 4px 6px 2px; }
+        .tour-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .tour-step-label {
+          color: #94A3B8;
+          font-size: 10.5px;
+          font-weight: 700;
+          letter-spacing: 1.4px;
+          text-transform: uppercase;
+        }
+        .tour-x {
+          background: transparent !important;
+          border: 0 !important;
+          color: #94A3B8 !important;
+          font-size: 16px !important;
+          line-height: 1 !important;
+          padding: 5px 8px !important;
+          box-shadow: none !important;
+        }
+        .tour-x:hover, .tour-x:focus { color: #FFFFFF !important; background: #1E293B !important; }
+        .tour-progress {
+          height: 6px;
+          background: #1E293B;
+          border-radius: 99px;
+          overflow: hidden;
+          margin: 14px 0 20px;
+        }
+        .tour-progress-fill {
+          height: 100%;
+          background: linear-gradient(90deg, var(--viridis-3), var(--viridis-4), var(--viridis-5));
+          border-radius: 99px;
+          transition: width 0.25s ease;
+        }
+        .tour-icon { font-size: 34px; line-height: 1; margin-bottom: 8px; }
+        .tour-title {
+          color: #FFFFFF;
+          font-family: 'Source Serif 4', Georgia, serif;
+          font-size: 23px;
+          font-weight: 700;
+          line-height: 1.2;
+          margin: 0 0 9px;
+        }
+        .tour-text { color: #CBD5E1; font-size: 14px; line-height: 1.6; }
+        .tour-text strong { color: #FFFFFF; }
+        .tour-text ul { padding-left: 20px; margin: 8px 0 0; }
+        .tour-text li { margin-bottom: 4px; }
+        .tour-actions {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 9px;
+          margin-top: 22px;
+          padding-top: 15px;
+          border-top: 1px solid #1E293B;
+        }
+        .tour-actions .btn {
+          border-radius: 7px !important;
+          font-size: 12.5px !important;
+          font-weight: 700 !important;
+          padding: 7px 15px !important;
+          box-shadow: none !important;
+        }
+        .tour-actions .btn-primary {
+          background: var(--accent) !important;
+          border-color: var(--accent) !important;
+          color: #FFFFFF !important;
+        }
+        .tour-actions .btn-primary:hover,
+        .tour-actions .btn-primary:focus { background: var(--accent-dark) !important; border-color: var(--accent-dark) !important; }
+        .tour-actions .btn-default {
+          background: transparent !important;
+          border: 1px solid #334155 !important;
+          color: #CBD5E1 !important;
+        }
+        .tour-actions .btn-default:hover,
+        .tour-actions .btn-default:focus { background: #1E293B !important; border-color: #64748B !important; color: #FFFFFF !important; }
+        .tour-actions .tour-btn-skip { margin-right: auto; }
+
+        @media (max-width: 1180px) {
+          .skin-black .main-header .logo { width: 255px !important; padding: 0 10px !important; }
+          .skin-black .main-header .navbar { margin-left: 255px !important; }
+          .app-brand-title { font-size: 14px; }
+          .app-brand-sub { font-size: 8px; letter-spacing: 0.9px; }
+          .top-nav-list > li > a { padding: 0 8px !important; font-size: 9.5px; letter-spacing: 0.75px; }
+          .top-nav-list .fa { display: none; }
+        }
+        @media (max-width: 767px) {
+          .skin-black .main-header .logo { width: 100% !important; padding: 0 10px !important; }
+          .skin-black .main-header .navbar { width: 100% !important; margin-left: 0 !important; }
+          .app-brand-icon { width: 25px; height: 25px; }
+          .app-brand-title { font-size: 13px; }
+          .app-brand-sub { display: none; }
+          .top-nav-list { height: 50px; padding: 0 3px; }
+          .top-nav-list > li > a { height: 50px; padding: 0 7px !important; font-size: 8.5px; letter-spacing: 0.5px; }
+          .tour-modal { padding: 0; }
+          .tour-title { font-size: 20px; }
+          .tour-actions { justify-content: stretch; }
+          .tour-actions .btn { flex: 1 1 auto; }
+          .tour-actions .tour-btn-skip { margin-right: 0; }
+        }
+        @media (max-width: 480px) {
+          .app-brand-title { font-size: 12px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .app-loading-fill, .top-busy-bar-fill { animation: none; }
+        }
       ")),
       tags$script(HTML("
         // FormSubmit é chamado pelo navegador do usuário, não pelo servidor.
@@ -1074,7 +1457,79 @@ ui <- dashboardPage(skin = "black",
         });
       "))
     ),
-    tags$div(class = "fixed-app-title", "Painel Arboviroses — Campos/RJ"),
+    tags$script(HTML("
+      (function() {
+        var loaderEscondido = false;
+        function esconderLoader() {
+          if (loaderEscondido) return;
+          loaderEscondido = true;
+          var el = document.getElementById('app-loading');
+          if (!el) return;
+          el.classList.add('is-hidden');
+          setTimeout(function() {
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+          }, 700);
+        }
+        window.addEventListener('load', function() { setTimeout(esconderLoader, 650); });
+        document.addEventListener('shiny:connected', function() { setTimeout(esconderLoader, 650); });
+        setTimeout(esconderLoader, 12000);
+
+        // Indica espera em operações do Shiny depois do carregamento inicial.
+        var busyTimer = null;
+        document.addEventListener('shiny:busy', function() {
+          clearTimeout(busyTimer);
+          busyTimer = setTimeout(function() {
+            var bar = document.getElementById('top-busy-bar');
+            if (bar) bar.classList.add('is-active');
+          }, 250);
+        });
+        document.addEventListener('shiny:idle', function() {
+          clearTimeout(busyTimer);
+          var bar = document.getElementById('top-busy-bar');
+          if (bar) bar.classList.remove('is-active');
+        });
+
+        // Mantém o log de navegação existente e registra a aba ativa.
+        $(document).on('shown.bs.tab', 'a[data-toggle=\"tab\"][data-value]', function(e) {
+          var aba = $(e.target).data('value');
+          if (aba && window.Shiny) {
+            Shiny.setInputValue('sidebarItemExpanded', aba, {priority: 'event'});
+          }
+        });
+
+        // Guia de primeiro acesso (estilo Reader Mode do RCDome).
+        function solicitarGuiaInicial() {
+          if (window.__arbTourPedido) return;
+          try {
+            if (localStorage.getItem('arboviroses_tour_seen')) return;
+          } catch (e) {}
+          window.__arbTourPedido = true;
+          if (window.Shiny) {
+            Shiny.setInputValue('tour_first_visit', Math.random(), {priority: 'event'});
+          }
+        }
+        document.addEventListener('shiny:connected', function() { setTimeout(solicitarGuiaInicial, 1000); });
+        setTimeout(solicitarGuiaInicial, 3000);
+
+        $(document).on('click', '#start_tour_btn', function(e) {
+          e.preventDefault();
+          if (window.Shiny) {
+            Shiny.setInputValue('tour_start', Math.random(), {priority: 'event'});
+          }
+        });
+
+        if (window.Shiny) {
+          Shiny.addCustomMessageHandler('navegar_aba', function(msg) {
+            if (!msg || !msg.aba) return;
+            var link = $('a[data-toggle=\"tab\"][data-value=\"' + msg.aba + '\"]').first();
+            if (link.length) link.tab('show');
+          });
+          Shiny.addCustomMessageHandler('tour_seen', function(msg) {
+            try { localStorage.setItem('arboviroses_tour_seen', '1'); } catch (e) {}
+          });
+        }
+      })();
+    ")),
     div(class = "global-disclaimer", role = "note",
       tags$i(class = "fa fa-info-circle", `aria-hidden` = "true"),
       tags$div(
@@ -1092,55 +1547,6 @@ ui <- dashboardPage(skin = "black",
           span("Painel de Inteligência Epidemiológica para Chikungunya, Dengue e Zika em Campos dos Goytacazes (2020-2025)")
         ),
         aviso_uso_dados(),
-        # TUTORIAL COLLAPSIBLE - Integrated into Início tab
-        div(class = "tutorial-collapsible", id = "tutorial-box",
-          div(class = "tutorial-header",
-            h3("\U0001F4D6 Tutorial e Interpretação"),
-            actionButton("fechar_tutorial", label = "\u2715 Fechar", class = "tutorial-close-btn")
-          ),
-          div(class = "tutorial-content",
-            p("Este painel foi criado para apoiar a leitura epidemiológica das arboviroses em Campos dos Goytacazes. Ele reúne indicadores descritivos de Chikungunya, Dengue e Zika, permitindo observar a magnitude dos registros, o perfil dos casos, a completude das notificações e a distribuição espacial da dengue por bairro. Para detalhes sobre fontes, métodos e limitações, consulte a aba Métodos."),
-            tags$ol(
-              tags$li("Escolha a doença no menu lateral: Chikungunya, Dengue ou Zika."),
-              tags$li("Use o seletor de período dentro de cada aba de doença para escolher um ou vários anos."),
-              tags$li("Comece pelos cartões-resumo para entender rapidamente curas, óbitos, casos confirmados, descartados, inconclusivos e campos ignorados/brancos."),
-              tags$li("Compare os gráficos de série temporal, sexo, faixa etária, gestação, raça/cor e escolaridade para reconhecer padrões e diferenças entre os grupos."),
-              tags$li("Na aba de Dengue, explore também o mapa por bairros e o ranking dos bairros com maior número de registros."),
-              tags$li("Use os botões abaixo de cada gráfico para baixar figuras em alta resolução e use o painel de downloads para exportar tabelas e plots em formatos de relatório.")
-            ),
-            div(class = "tutorial-grid",
-              div(
-                h4("Como interpretar os gráficos"),
-                p("A série temporal mostra como os casos confirmados variam ao longo dos anos e ajuda a identificar picos, quedas e possíveis períodos de maior transmissão. Os gráficos por sexo e faixa etária ajudam a observar quais grupos aparecem com maior frequência nos registros."),
-                p("Os recortes por raça/cor, escolaridade e situação gestacional devem ser lidos com cuidado: eles podem sugerir desigualdades, padrões de exposição, acesso ao serviço de saúde e diferenças de preenchimento, mas não provam causalidade isoladamente."),
-                p("Campos ignorados/brancos são indicadores importantes de qualidade da informação. Quando aparecem em grande volume, eles reduzem a confiança de interpretações sobre o perfil social ou biológico dos casos.")
-              ),
-              div(
-                h4("Para que o site serve"),
-                p("O aplicativo serve como ferramenta de apoio para ensino, pesquisa, vigilância epidemiológica e comunicação científica. Ele organiza dados brutos e agregados em visualizações que facilitam a comparação entre doenças, anos e perfis populacionais."),
-                p("Na prática, o painel pode ajudar a construir relatórios, selecionar figuras para apresentações, levantar hipóteses de investigação, discutir qualidade de preenchimento das fichas e orientar perguntas para análises futuras mais profundas.")
-              ),
-              div(
-                h4("Exemplos de inferência epidemiológica"),
-                tags$ul(
-                  tags$li("Aumento em crianças e adolescentes pode sugerir mudanças de exposição domiciliar, escolar ou comunitária."),
-                  tags$li("Diferenças por sexo podem refletir exposição, comportamento de busca por cuidado ou vigilância em gestantes."),
-                  tags$li("Maior proporção de idosos pode levantar hipóteses sobre gravidade e risco de evolução desfavorável."),
-                  tags$li("Sub-registro de escolaridade ou raça/cor limita inferências sociais e deve ser relatado.")
-                )
-              ),
-              div(
-                h4("Boas práticas de uso"),
-                tags$ul(
-                  tags$li("Compare categorias sempre considerando o período selecionado no filtro."),
-                  tags$li("Evite concluir que um grupo tem maior risco apenas porque aparece mais no gráfico; diferenças de população, acesso e registro também influenciam."),
-                  tags$li("Ao usar uma figura em relatório, cite o período, a doença, a fonte SINAN/SVS e o recorte analisado."),
-                  tags$li("Quando houver muitos registros ignorados/brancos, destaque essa limitação junto da interpretação.")
-                )
-              )
-            )
-          )
-        ),
         div(class = "home-hero",
           h3("Painel de Inteligência Epidemiológica para Arboviroses em Campos dos Goytacazes"),
           p("Leitura integrada de Chikungunya, Dengue e Zika em Campos dos Goytacazes, com foco em vigilância epidemiológica, qualidade da informação, comparação temporal, perfil sociodemográfico e apoio à produção de relatórios e apresentações."),
