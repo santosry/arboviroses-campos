@@ -1,0 +1,13 @@
+# Arquivos locais de trabalho (não versionados)
+_local_arquivo/
+
+# Backups locais de organização
+_backup_organizacao_*/
+
+# Dados brutos locais da Subsecretaria (mantidos apenas no disco)
+arboviroses-campos/dados_sinan_campos/*.xlsx
+arboviroses-campos/dados_sinan_campos/outputs/
+
+# Sistema
+.DS_Store
+Thumbs.db

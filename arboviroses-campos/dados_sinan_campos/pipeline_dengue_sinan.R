@@ -44,7 +44,22 @@ suppressPackageStartupMessages({
 # 2. PARÂMETROS GLOBAIS
 # =============================================================================
 
-DIR_DADOS    <- "C:/Users/oorie/OneDrive/Documentos/TRABALHOS/ARBOVIROSES/dados_sinan_campos"
+# Diretorio deste script (funciona tanto com Rscript quanto com source()).
+dir_script <- function() {
+  args <- commandArgs(trailingOnly = FALSE)
+  arquivo_arg <- grep("^--file=", args, value = TRUE)
+  if (length(arquivo_arg) > 0) {
+    return(dirname(normalizePath(sub("^--file=", "", arquivo_arg[1]), mustWork = FALSE)))
+  }
+  ofile <- tryCatch(sys.frame(1)$ofile, error = function(e) NULL)
+  if (!is.null(ofile)) {
+    return(dirname(normalizePath(ofile, mustWork = FALSE)))
+  }
+  getwd()
+}
+
+# As planilhas DENGUEYYYY.xlsx ficam na mesma pasta deste pipeline.
+DIR_DADOS    <- dir_script()
 DIR_OUTPUT   <- file.path(DIR_DADOS, "outputs")
 DIR_FIGURAS  <- file.path(DIR_OUTPUT, "figuras")
 DIR_TABELAS  <- file.path(DIR_OUTPUT, "tabelas")

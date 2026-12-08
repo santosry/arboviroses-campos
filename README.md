@@ -14,8 +14,22 @@ Repositório-mãe que organiza o projeto de iniciação científica sobre arbovi
 | Pasta | Descrição |
 |---|---|
 | [`arboviroses-campos/`](arboviroses-campos/) | **Projeto A — Painel Shiny.** Análise descritiva (sazonalidade, perfil sociodemográfico, qualidade dos dados e distribuição espacial) das arboviroses 2020–2025. Repo git em `github.com/santosry/arboviroses-campos`. |
-| [`conep-2026/`](conep-2026/) | **Projeto B — CONEPE 2026.** Análise estatística da associação entre dengue e temperatura (dados INMET × SINAN). |
-| [`_backup/`](_backup/) | Backups de versões antigas (clone do repo do app). |
+| [`conepe-2026/`](conepe-2026/) | **Projeto B — CONEPE 2026.** Análise estatística da associação entre dengue e temperatura (dados INMET × SINAN). |
+| `_local_arquivo/` | Arquivos locais que **não** vão para o Git: backups da organização, dados brutos antigos e duplicatas de `renv/`/`rsconnect/`. |
+
+### Dados locais da Subsecretaria de Vigilância Epidemiológica
+
+As planilhas `DENGUE2020.xlsx` … `DENGUE2025.xlsx` fornecidas pela
+Subsecretaria de Vigilância Epidemiológica de Campos dos Goytacazes ficam em:
+
+```
+arboviroses-campos/dados_sinan_campos/
+```
+
+Ao lado do `pipeline_dengue_sinan.R`, que as detecta automaticamente pelo
+próprio diretório (sem caminho absoluto). Os arquivos `.xlsx` e a pasta
+`outputs/` são **ignorados pelo Git** por conterem registros individuais e não
+devem ser publicados. Instruções detalhadas: [`arboviroses-campos/dados_sinan_campos/LEIA-ME.md`](arboviroses-campos/dados_sinan_campos/LEIA-ME.md).
 
 ## 🚀 Links
 
